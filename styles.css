@@ -1,0 +1,216 @@
+/* ============================================================
+   Christmas Eve · 8-bit Pixel Neon  —  prayereko.studio
+   Layout + typography + CRT overlay. Canvas art lives in main.js.
+   ============================================================ */
+
+:root {
+  --bg-top: #070918;
+  --bg-mid: #0d1330;
+  --bg-bottom: #12183a;
+  --ink: #eaf6ff;
+  --ink-dim: rgba(203, 222, 255, 0.62);
+  --neon-cyan: #00f5d4;
+  --neon-pink: #ff3ea5;
+  --neon-gold: #ffd166;
+  --font-pixel: "Press Start 2P", "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-ui: ui-monospace, SFMono-Regular, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --bless-rise: -68px;
+  --bless-dur: 2.6s;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-top);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- full-screen stage ---------- */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  height: 100vh; /* fallback */
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  z-index: 1;
+}
+
+/* ---------- CRT scanlines + vignette (very subtle) ---------- */
+
+.crt {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(180deg,
+      rgba(180, 214, 255, 0.05) 0px, rgba(180, 214, 255, 0.05) 1px,
+      rgba(0, 0, 0, 0) 1px, rgba(0, 0, 0, 0) 3px),
+    radial-gradient(125% 90% at 50% 44%,
+      rgba(0, 0, 0, 0) 46%, rgba(2, 3, 12, 0.55) 100%);
+}
+
+/* ---------- corner label ---------- */
+
+.brand {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: calc(50% + 0.5em);
+  transform: translateX(-50%);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font-family: var(--font-pixel);
+  font-size: clamp(7px, 1.7vw, 10px);
+  letter-spacing: 0.12em;
+  color: rgba(120, 168, 220, 0.5);
+  text-shadow: 0 0 8px rgba(0, 245, 212, 0.25);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.brand__glyph { color: rgba(255, 62, 165, 0.45); }
+
+/* ---------- title / subtitle ---------- */
+
+.titleblock {
+  position: absolute;
+  top: 74%; /* JS overrides with measured layout */
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 820px);
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.titleblock__title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  /* min(vw, vh) keeps the pixel headline sane on short landscape viewports */
+  font-size: clamp(13px, min(4.4vw, 5.6vh), 30px);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  overflow-wrap: break-word;
+  color: #f4fdff;
+  text-shadow:
+    2px 2px 0 rgba(12, 79, 61, 0.95),
+    4px 4px 0 rgba(6, 20, 46, 0.75),
+    0 0 10px rgba(31, 209, 139, 0.55),
+    0 0 26px rgba(0, 245, 212, 0.3);
+}
+
+.titleblock__subtitle {
+  margin: clamp(6px, 1.6vh, 14px) 0 0;
+  font-family: var(--font-ui);
+  font-size: clamp(9px, min(2.3vw, 2.6vh), 13px);
+  letter-spacing: 0.16em;
+  color: var(--ink-dim);
+  text-shadow: 0 0 12px rgba(0, 245, 212, 0.18);
+}
+
+/* ---------- tap hint ---------- */
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: 92vw;
+  font-size: clamp(12px, 3.3vw, 15px);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: rgba(214, 232, 255, 0.78);
+  text-shadow: 0 0 10px rgba(255, 62, 165, 0.35), 0 1px 0 rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  z-index: 4;
+  animation: hint-pulse 2.8s ease-in-out infinite;
+  transition: opacity 700ms ease;
+}
+
+.hint.is-hidden { opacity: 0; animation: none; }
+
+@keyframes hint-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+
+/* ---------- floating blessings ---------- */
+
+.blessings {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.blessing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  font-size: clamp(14px, 3.8vw, 19px);
+  letter-spacing: 0.08em;
+  color: #f7fdff;
+  text-shadow:
+    0 0 8px rgba(0, 245, 212, 0.75),
+    0 0 20px rgba(255, 62, 165, 0.45),
+    2px 2px 0 rgba(7, 12, 34, 0.85);
+  will-change: transform, opacity;
+  animation: bless-float var(--bless-dur) linear forwards;
+}
+
+@keyframes bless-float {
+  0% { opacity: 0; transform: translate(-50%, 0); }
+  12% { opacity: 1; }
+  68% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, var(--bless-rise)); }
+}
+
+/* ---------- smaller / shorter viewports ---------- */
+
+@media (max-height: 460px) {
+  .brand { display: none; }
+  .titleblock__subtitle { margin-top: 6px; }
+  .hint { bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --bless-rise: -22px; --bless-dur: 2.4s; }
+  .hint { animation: none; opacity: 0.82; }
+}
